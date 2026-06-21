@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a18" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<title>Codex Mineralis Campo</title>
+<style>
+  /* Estetica del software Codex Mineralis: moderno + retro 90s (synthwave) */
+  :root {
+    --bg: #0a0a18; --elev: #14132b; --elev2: #1c1a3c; --hover: #272350;
+    --border: #2e2a57; --border-strong: #4a3f92;
+    --text: #ece9ff; --dim: #a8a2d4; --faint: #726ca0;
+    --accent: #20d3e0; --accent-strong: #5cf2ff; --on-accent: #03121a;
+    --accent2: #ff5cc8; --good: #43f59a; --bad: #ff5c7a;
+    --radius: 6px; --radius-sm: 4px;
+    --shadow: 4px 4px 0 rgba(0,0,0,.55); --shadow-sm: 2px 2px 0 rgba(0,0,0,.5);
+    --mono: "Courier New", "Lucida Console", ui-monospace, monospace;
+    --grad:
+      radial-gradient(900px 520px at 85% -12%, rgba(255,92,200,.12), transparent 60%),
+      radial-gradient(900px 520px at 8% 112%, rgba(31,214,224,.12), transparent 60%),
+      linear-gradient(transparent calc(100% - 1px), rgba(92,242,255,.05) 0) 0 0 / 100% 30px,
+      linear-gradient(90deg, transparent calc(100% - 1px), rgba(92,242,255,.04) 0) 0 0 / 30px 100%;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f2fb; --elev: #ffffff; --elev2: #ecebf7; --hover: #e0def2;
+    --border: #cfcbe6; --border-strong: #a79fd2;
+    --text: #1a1730; --dim: #4c4675; --faint: #7d76a2;
+    --accent: #0a8a96; --accent-strong: #07707c; --on-accent: #ffffff;
+    --accent2: #c0398f; --good: #1f9d57; --bad: #d63b5a;
+    --shadow: 4px 4px 0 rgba(60,50,110,.2); --shadow-sm: 2px 2px 0 rgba(60,50,110,.18);
+    --grad:
+      radial-gradient(900px 520px at 85% -12%, rgba(192,57,143,.10), transparent 60%),
+      radial-gradient(900px 520px at 8% 112%, rgba(10,138,150,.10), transparent 60%),
+      linear-gradient(transparent calc(100% - 1px), rgba(74,63,146,.06) 0) 0 0 / 100% 30px,
+      linear-gradient(90deg, transparent calc(100% - 1px), rgba(74,63,146,.05) 0) 0 0 / 30px 100%;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); background-image: var(--grad);
+    background-attachment: fixed; color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    padding: 0 14px env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; background: var(--bg); padding: 14px 0 10px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 5;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: 1px; font-family: var(--mono); font-weight: 700; }
+  header h1 b { color: var(--accent-strong); }
+  .pill { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--good); border: 1px solid var(--border-strong); border-radius: 0; padding: 3px 8px; font-family: var(--mono); }
+  .hdr-right { display: flex; align-items: center; gap: 8px; }
+  .themebtn { background: var(--elev2); border: 1px solid var(--border-strong); color: var(--text); border-radius: var(--radius-sm); width: 34px; height: 30px; font-size: 15px; line-height: 1; box-shadow: var(--shadow-sm); }
+  .themebtn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+  section.card { background: var(--elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin: 14px 0; box-shadow: var(--shadow-sm); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent-strong); margin: 0 0 12px; font-family: var(--mono); }
+  label { font-size: 12px; color: var(--dim); display: block; margin-bottom: 5px; }
+  input[type=text], textarea {
+    width: 100%; background: var(--elev2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    color: var(--text); padding: 10px; font-size: 15px; font-family: inherit; margin-bottom: 12px;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92,242,255,.14); }
+  textarea { resize: vertical; min-height: 54px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .photos .thumb { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; background: var(--elev2); border: 1px solid var(--border); }
+  .photos .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photos .thumb .rm { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,.65); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 14px; line-height: 1; }
+  .addphoto { aspect-ratio: 1; border: 1px dashed var(--accent); border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--accent); font-size: 11px; background: transparent; text-transform: uppercase; letter-spacing: .5px; }
+  .addphoto svg { width: 24px; height: 24px; }
+  .gps { background: var(--elev2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px; }
+  .gps .row { display: flex; align-items: center; justify-content: space-between; }
+  .gps .coords { font-family: var(--mono); font-size: 14px; margin-top: 4px; color: var(--accent-strong); }
+  .gps .meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .acc { font-size: 11px; font-family: var(--mono); background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); border-radius: var(--radius-sm); padding: 2px 8px; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn { width: 100%; border-radius: var(--radius); padding: 13px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); border: 1px solid var(--border-strong); }
+  .btn.primary { background: linear-gradient(180deg, var(--accent-strong), var(--accent)); color: var(--on-accent); border: 0; box-shadow: var(--shadow); }
+  .btn.magenta { background: linear-gradient(180deg, var(--accent2), color-mix(in srgb, var(--accent2) 75%, #000)); color: #fff; border: 0; box-shadow: var(--shadow); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+  .btn.gps { background: var(--elev2); border: 1px solid var(--border-strong); color: var(--text); box-shadow: var(--shadow-sm); }
+  .btn:active { transform: translate(1px,1px); box-shadow: var(--shadow-sm); }
+  .btn[disabled] { opacity: .45; }
+  .list .item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .list .item:last-child { border-bottom: none; }
+  .list .item img, .list .item .ph { width: 46px; height: 46px; border-radius: var(--radius-sm); object-fit: cover; background: var(--elev2); border: 1px solid var(--border); flex: none; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 18px; font-family: var(--mono); }
+  .list .item .txt { flex: 1; min-width: 0; }
+  .list .item .txt b { font-size: 14px; }
+  .list .item .txt span { display: block; font-size: 11px; color: var(--dim); }
+  .list .item .del { background: none; border: none; color: var(--bad); font-size: 13px; }
+  .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 14px 0; }
+  footer { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 14px; border-top: 1px solid var(--border); }
+  .count { font-size: 11px; color: var(--dim); margin-bottom: 8px; text-align: center; font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--elev2); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 16px; border-radius: var(--radius); font-size: 13px; box-shadow: var(--shadow); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>CODEX <b>CAMPO</b></h1>
+    <div class="hdr-right">
+      <button type="button" class="themebtn" id="themebtn" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema">☀</button>
+      <span class="pill" id="netpill">offline-ready</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Nuevo hallazgo</h2>
+
+    <div class="photos" id="photos">
+      <button type="button" class="addphoto" id="addphoto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 9v6M9 12h6M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3"/></svg>
+        foto
+      </button>
+    </div>
+    <input type="file" id="file" accept="image/*" capture="environment" multiple />
+
+    <label for="name">Nombre provisional</label>
+    <input type="text" id="name" placeholder="Ej: cuarzo? violeta" />
+
+    <label for="notes">Observaciones</label>
+    <textarea id="notes" placeholder="Donde, en que roca, color, lo que sea..."></textarea>
+
+    <div class="gps" id="gpsbox" style="display:none">
+      <div class="row">
+        <span style="font-size:12px;color:var(--muted)">Ubicacion GPS</span>
+        <span class="acc" id="gpsacc"></span>
+      </div>
+      <div class="coords" id="gpscoords"></div>
+      <div class="meta" id="gpsmeta"></div>
+    </div>
+    <button type="button" class="btn gps" id="gpsbtn" style="margin-bottom:12px">Tomar ubicacion GPS</button>
+
+    <button type="button" class="btn primary" id="save">Guardar hallazgo</button>
+  </section>
+
+  <section class="card">
+    <h2>Hallazgos guardados (<span id="listcount">0</span>)</h2>
+    <div class="list" id="list"><div class="empty">Todavia no guardaste ningun hallazgo.</div></div>
+  </section>
+
+  <footer>
+    <div class="count" id="pending">0 hallazgos en el telefono</div>
+    <button type="button" class="btn magenta" id="export">Exportar a WhatsApp</button>
+    <button type="button" class="btn ghost" id="clear" style="margin-top:8px">Vaciar todo</button>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const APP_ID = "codex-mineralis-campo";
+let draftPhotos = [];
+let draftLocation = null;
+
+// ---- IndexedDB minimo ----
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("cm-campo", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("hallazgos", { keyPath: "id" });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function dbAll() {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const req = db.transaction("hallazgos", "readonly").objectStore("hallazgos").getAll();
+    req.onsuccess = () => res(req.result.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt)));
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbPut(rec) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("hallazgos", "readwrite");
+    tx.objectStore("hallazgos").put(rec);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbDel(id) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("hallazgos", "readwrite");
+    tx.objectStore("hallazgos").delete(id);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbClear() {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("hallazgos", "readwrite");
+    tx.objectStore("hallazgos").clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ---- utilidades ----
+const $ = (id) => document.getElementById(id);
+
+// ---- tema claro / oscuro (persistente) ----
+const THEME_KEY = "cm-campo-theme";
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === "light") root.setAttribute("data-theme", "light");
+  else root.removeAttribute("data-theme");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "light" ? "#f3f2fb" : "#0a0a18");
+  $("themebtn").textContent = t === "light" ? "☾" : "☀";
+}
+let theme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+applyTheme(theme);
+$("themebtn").onclick = () => {
+  theme = theme === "light" ? "dark" : "light";
+  try { localStorage.setItem(THEME_KEY, theme); } catch {}
+  applyTheme(theme);
+};
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function stamp() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+function compressImage(file, maxSize = 1280, quality = 0.7) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > height && width > maxSize) { height = Math.round(height * maxSize / width); width = maxSize; }
+      else if (height > maxSize) { width = Math.round(width * maxSize / height); height = maxSize; }
+      const c = document.createElement("canvas"); c.width = width; c.height = height;
+      c.getContext("2d").drawImage(img, 0, 0, width, height);
+      res(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagen ilegible")); };
+    img.src = url;
+  });
+}
+function getLocation() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("Este dispositivo no tiene GPS disponible."));
+    navigator.geolocation.getCurrentPosition(
+      (p) => res({ lat: p.coords.latitude, lon: p.coords.longitude, accuracyM: p.coords.accuracy, altitudeM: p.coords.altitude }),
+      (e) => rej(new Error(e.code === 1 ? "Permiso de ubicacion denegado." : "No se pudo obtener la ubicacion.")),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  });
+}
+
+// ---- captura ----
+$("addphoto").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  for (const f of files) {
+    try { draftPhotos.push(await compressImage(f)); }
+    catch { toast("No pude procesar una foto"); }
+  }
+  renderPhotos();
+};
+function renderPhotos() {
+  const box = $("photos");
+  box.querySelectorAll(".thumb").forEach((n) => n.remove());
+  draftPhotos.forEach((src, i) => {
+    const d = document.createElement("div"); d.className = "thumb";
+    d.innerHTML = `<img src="${src}" alt=""><button class="rm" aria-label="Quitar">&times;</button>`;
+    d.querySelector(".rm").onclick = () => { draftPhotos.splice(i, 1); renderPhotos(); };
+    box.insertBefore(d, $("addphoto"));
+  });
+}
+$("gpsbtn").onclick = async () => {
+  $("gpsbtn").textContent = "Buscando senal GPS...";
+  $("gpsbtn").disabled = true;
+  try {
+    draftLocation = await getLocation();
+    $("gpsbox").style.display = "block";
+    $("gpscoords").textContent = `${draftLocation.lat.toFixed(6)}, ${draftLocation.lon.toFixed(6)}`;
+    $("gpsacc").textContent = "±" + Math.round(draftLocation.accuracyM) + " m";
+    $("gpsmeta").textContent = "tomada " + new Date().toLocaleTimeString() +
+      (draftLocation.altitudeM != null ? ` · ${Math.round(draftLocation.altitudeM)} m s.n.m.` : "");
+    $("gpsbtn").textContent = "Volver a tomar ubicacion";
+  } catch (err) {
+    toast(err.message);
+    $("gpsbtn").textContent = "Tomar ubicacion GPS";
+  } finally {
+    $("gpsbtn").disabled = false;
+  }
+};
+$("save").onclick = async () => {
+  const name = $("name").value.trim();
+  const notes = $("notes").value.trim();
+  if (!draftPhotos.length && !name && !notes) {
+    toast("Agrega al menos una foto, un nombre o una nota");
+    return;
+  }
+  await dbPut({
+    id: (crypto.randomUUID ? crypto.randomUUID() : "h-" + Date.now()),
+    capturedAt: new Date().toISOString(),
+    name, notes,
+    location: draftLocation,
+    photos: draftPhotos.slice(),
+  });
+  draftPhotos = []; draftLocation = null;
+  $("name").value = ""; $("notes").value = "";
+  $("gpsbox").style.display = "none";
+  $("gpsbtn").textContent = "Tomar ubicacion GPS";
+  renderPhotos();
+  toast("Hallazgo guardado");
+  render();
+};
+
+// ---- lista ----
+async function render() {
+  const recs = await dbAll();
+  $("listcount").textContent = recs.length;
+  $("pending").textContent = recs.length === 1 ? "1 hallazgo en el telefono" : `${recs.length} hallazgos en el telefono`;
+  const list = $("list");
+  if (!recs.length) { list.innerHTML = '<div class="empty">Todavia no guardaste ningun hallazgo.</div>'; return; }
+  list.innerHTML = "";
+  recs.forEach((r) => {
+    const item = document.createElement("div"); item.className = "item";
+    const thumb = r.photos[0]
+      ? `<img src="${r.photos[0]}" alt="">`
+      : `<div class="ph">${(r.name || "?").slice(0, 1).toUpperCase()}</div>`;
+    const where = r.location ? `${r.location.lat.toFixed(4)}, ${r.location.lon.toFixed(4)}` : "sin GPS";
+    const when = new Date(r.capturedAt).toLocaleString();
+    item.innerHTML = `${thumb}<div class="txt"><b>${r.name || "Sin nombre"}</b>
+      <span>${r.photos.length} foto(s) · ${where}</span><span>${when}</span></div>
+      <button class="del">Borrar</button>`;
+    item.querySelector(".del").onclick = async () => { await dbDel(r.id); render(); };
+    list.appendChild(item);
+  });
+}
+
+// ---- exportar ----
+$("export").onclick = async () => {
+  const recs = await dbAll();
+  if (!recs.length) { toast("No hay hallazgos para exportar"); return; }
+  const bundle = {
+    app: APP_ID, format: 1, exportedAt: new Date().toISOString(),
+    records: recs.map((r) => ({
+      tempId: r.id, capturedAt: r.capturedAt, provisionalName: r.name,
+      notes: r.notes, location: r.location, photos: r.photos,
+    })),
+  };
+  const fname = `campo-${stamp()}.json`;
+  const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
+  const file = new File([blob], fname, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Hallazgos de campo", text: `${recs.length} hallazgos para Codex Mineralis` });
+      return;
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = fname; a.click();
+  URL.revokeObjectURL(url);
+  toast("Archivo descargado: compartilo por WhatsApp");
+};
+$("clear").onclick = async () => {
+  const recs = await dbAll();
+  if (!recs.length) return;
+  if (confirm(`Vaciar los ${recs.length} hallazgos del telefono? (exportalos antes)`)) {
+    await dbClear(); render(); toast("Lista vaciada");
+  }
+};
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+render();
+</script>
+</body>
+</html>

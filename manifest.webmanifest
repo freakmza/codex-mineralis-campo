@@ -1,0 +1,16 @@
+{
+  "name": "Codex Mineralis Campo app",
+  "short_name": "CM Campo",
+  "description": "Captura rapida de hallazgos minerales en el campo: fotos, nota y GPS. Exporta a Codex Mineralis.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a18",
+  "theme_color": "#0a0a18",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
